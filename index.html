@@ -91,11 +91,6 @@ button:focus-visible{outline:4px solid #2b7de9;outline-offset:2px}
   <button id="rerollBtn" class="btn b2">카드 다시 뽑기 (이번 판 1번)</button>
 </div></div>
 
-<div id="retryScreen" class="ov hidden"><div class="box s">
-  <h2>목표 매출을 못 채웠어요</h2><p id="retryText"></p>
-  <button id="againBtn" class="btn">같은 날 다시</button>
-</div></div>
-
 <div id="pauseScreen" class="ov hidden"><div class="box s">
   <h2>잠깐 멈춤</h2><p id="perkText"></p>
   <div class="row"><button id="resumeBtn" class="btn">계속하기</button></div>
@@ -214,7 +209,6 @@ const CARDS = [
   { id: 'pat',   ic: '🍵', t: '따뜻한 보리차', d: '손님 인내심 +18%',          max: 3, f: s => s.patMul *= 1.18 },
   { id: 'slot',  ic: '🍳', t: '화구 하나 더',  d: '',                          max: 3, ok: s => s.st.length + Object.values(NEW_MENU).filter(m => !s.st.some(x => x.m === m)).length < MAX_ST, f: s => addStation(s, s.slotPick) },
   { id: 'tray',  ic: '🍱', t: '넓은 보온대',   d: '보온대 +1칸',               max: 2, ok: s => s.trayMax < 4, f: s => s.trayMax++ },
-  { id: 'heart', ic: '💖', t: '단골 응원',     d: '하트 +1 회복',              max: 9, ok: s => s.hearts < 5, f: s => s.hearts++ },
   { id: 'fever', ic: '⚡', t: '피버 달인',     d: '피버 시간 +3초',            max: 3, f: s => s.feverDur += 3 },
   { id: 'tip',   ic: '🪙', t: '반짝 식탁',     d: '치울 때 받는 팁 2배',       max: 2, f: s => s.tip *= 2 },
   { id: 'water', ic: '🐥', t: '알바 물콩이',   d: '물과 단무지를 알아서 줘요',  max: 1, alba: 1, f: s => s.alba.water = 1 },
@@ -222,7 +216,6 @@ const CARDS = [
   { id: 'serve', ic: '🐱', t: '알바 날쌘이',   d: '다 된 음식을 알아서 내줘요', max: 1, alba: 1, ok: s => s.day >= 2, f: s => s.alba.serve = 1 }
 ];
 const SHOP = [
-  { id: 'heart', t: '튼튼한 간판', d: '시작 하트 +1',     max: 2, cost: 60 },
   { id: 'fire',  t: '좋은 가스불', d: '조리 속도 +4%',    max: 5, cost: 25 },
   { id: 'pat',   t: '푹신한 의자', d: '손님 인내심 +4%',  max: 5, cost: 25 },
   { id: 'price', t: '예쁜 메뉴판', d: '메뉴 값 +4%',      max: 5, cost: 30 },
@@ -241,6 +234,8 @@ const ready = Promise.all(Object.keys(ART).filter(k => !k.startsWith('p_')).map(
 const KEY = 'bunsik_king_v2';
 let save = { best: 0, bestDay: 0, coins: 0, shop: {}, tut: false, vm: .5, vs: .8, fs: true, nick: '', log: [], reg: {} };
 try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}'));   if (save.sound === 0) save.vm = save.vs = 0; if (save.sound === 1) save.vm = 0; delete save.sound; } catch (e) {}
+// 없어진 '튼튼한 간판'(시작 하트 +1)에 쓴 도장은 돌려줌: 1단계 60, 2단계 180
+if (save.shop.heart) { save.coins += [0, 60, 180][save.shop.heart] || 0; delete save.shop.heart; try { localStorage.setItem('bunsik_king_v2', JSON.stringify(save)); } catch (e) {} }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
 /* ================= 3. 소리 (소리 파일 없이 게임이 직접 연주) ================= */
@@ -369,7 +364,7 @@ function addStation(s, m) { s.st.push(mkStation(m)); layout(); }
 let leavers = [], albaRun = {};
 function newRun(tut, easy) {
   const h = save.shop;
-  S = { mode: 'title', day: 0, time: 0, cash: 0, total: 0, hearts: 3 + (h.heart || 0), combo: 0, comboT: 0, maxCombo: 0, fever: 0, feverDur: 6, feverN: 0,
+  S = { mode: 'title', day: 0, time: 0, cash: 0, total: 0, combo: 0, comboT: 0, maxCombo: 0, fever: 0, feverDur: 6, feverN: 0,
     spawn: 0, wave: 0, cookMul: 1 + .04 * (h.fire || 0), burnMul: 1, priceMul: 1 + .04 * (h.price || 0), patMul: 1 + .04 * (h.pat || 0), tip: 100,
     trayMax: 1 + (h.tray || 0), tray: [], alba: {}, albaT: { water: 0, clean: 0, serve: 0 }, got: {}, reroll: 1, seats: Array(SEATS).fill(null),
     st: ['tteok', 'odeng', 'twigim'].map(mkStation), hot: 'tteok', shake: 0, served: 0, perfect: 0, burnt: 0, angry: 0, d: null, banner: null, tut: tut ? 1 : 0, slotPick: 'tteok', easy: !!easy, stamps: 0, mis: null };
@@ -510,8 +505,7 @@ function update(dt) {
     if (g.ask && g.s === 'order' && (g.ask -= dt) <= 0) { g.ask = 0; g.asking = true; }
     g.pat -= dt * (g.asking ? 1.8 : 1);
     if (g.pat <= 0) {
-      leave(i, 'mad'); S.seats[i] = null; S.hearts--; S.angry++; S.d.angry++; breakCombo(); S.shake = 9; Snd.play('angry'); Snd.talk2(g.who, 'mad'); say(L.seat[i].cx, L.seat[i].headY, '화나서 나갔어요', '#c0281c', 22);
-      if (S.hearts <= 0) return endRun('하트를 모두 잃었어요.');
+      leave(i, 'mad'); S.seats[i] = null; S.angry++; S.d.angry++; breakCombo(); S.shake = 9; Snd.play('angry'); Snd.talk2(g.who, 'mad'); say(L.seat[i].cx, L.seat[i].headY, '화나서 나갔어요', '#c0281c', 22);
     }
   }
   S.st.forEach((st, i) => {
@@ -535,18 +529,12 @@ function alba(dt) {
 }
 
 /* ================= 8. 화면 전환 ================= */
-const SCR = ['startScreen', 'upScreen', 'retryScreen', 'pauseScreen', 'endScreen', 'shopScreen', 'rankScreen', 'bookScreen', 'setScreen'];
+const SCR = ['startScreen', 'upScreen', 'pauseScreen', 'endScreen', 'shopScreen', 'rankScreen', 'bookScreen', 'setScreen'];
 function overlay(id) { SCR.forEach(s => $(s).classList.toggle('hidden', s !== id)); if (id) { const b = $(id).querySelector('.btn'); if (b && id !== 'upScreen') b.focus({ preventScroll: true }); } }
 const cells = a => a.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
 function closeDay() {
   S.time = 0; const c = { ...dayCfg(S.day), tgt: target() };
-  if (S.cash < c.tgt) {
-    S.total -= S.cash; S.hearts--;
-    if (S.hearts <= 0) { S.total += S.cash; return endRun(`목표 ${won(c.tgt)}에 ${won(c.tgt - S.cash)} 모자랐어요.`); }
-    S.mode = 'menu'; Snd.play('angry');
-    $('retryText').textContent = `${won(c.tgt)} 중 ${won(S.cash)}을 벌었어요. 하트가 1개 줄어 ${S.hearts}개 남았습니다.`;
-    return overlay('retryScreen');
-  }
+  if (S.cash < c.tgt) return endRun(`${S.day + 1}일차 목표 ${won(c.tgt)}에 ${won(c.tgt - S.cash)} 모자랐어요.`);
   S.mode = 'menu'; Snd.play('clear'); checkMission(true);
   const star = S.cash >= c.tgt * 2.2 ? 3 : S.cash >= c.tgt * 1.5 ? 2 : 1; S.stamps += star; store(); for (let k = 1; k <= star; k++) setTimeout(() => Snd.play('star', k), 500 + k * 220);
   $('upStar').textContent = '★'.repeat(star) + '☆'.repeat(3 - star); $('upStar').setAttribute('aria-label', `별 ${star}개`);
@@ -774,8 +762,7 @@ function hud(c) {
   box(24, by, bw, 11, 6, '#e8dccb'); if (S.cash) box(24, by, Math.max(11, bw * Math.min(1, S.cash / c.tgt)), 11, 6, ok ? '#2fae76' : '#ee7a2e');
   const tx = p ? 10 : W / 2 - 62 + (W < 1000 ? 30 : 0); panel(tx, 8, p ? 116 : 124, p ? 48 : 58, low ? '#c0281c' : INK); txt(S.tut ? '연습' : Math.ceil(S.time) + '초', tx + (p ? 58 : 62), p ? 33 : 38, p ? 28 : 32, low ? '#c0281c' : INK);
   const hx = p ? 134 : W - 288, hw = p ? W - 134 - 74 : 214; panel(hx, 8, hw, p ? 48 : 58);
-  for (let i = 0; i < Math.max(S.hearts, 3); i++) { const x = hx + 20 + i * 25, y = p ? 31 : 25; X.beginPath(); X.moveTo(x, y + 9); X.bezierCurveTo(x - 17, y - 3, x - 7, y - 14, x, y - 5); X.bezierCurveTo(x + 7, y - 14, x + 17, y - 3, x, y + 9); X.fillStyle = i < S.hearts ? '#e2412f' : '#e2d6c6'; X.fill(); X.strokeStyle = INK; X.lineWidth = 2; X.stroke(); }
-  txt(p ? won(S.total) : '총 ' + won(S.total), p ? hx + hw - 14 : hx + 14, p ? 33 : 50, 18, '#6b4a36', p ? 'right' : 'left');
+  txt('총 ' + won(S.total), hx + hw / 2, p ? 33 : 38, p ? 18 : 22, '#6b4a36');
   const b = L.pause; panel(b.x, p ? 8 : 8, b.w, p ? 48 : 58); const my = p ? 32 : 37; box(b.x + 18, my - 11, 7, 22, 2, INK); box(b.x + 31, my - 11, 7, 22, 2, INK);
   // 피버 게이지: 계산대 가운데
   const ww = p ? 108 : 210, gx = p ? 265 : W / 2 - ww / 2 + 40, gy = L.counterY + 38;
@@ -837,7 +824,7 @@ const go = (tut, easy) => { Snd.init(); if (touch && fsCan && save.fs && !fsOn()
 $('startBtn').onclick = () => go(!save.tut); $('tutBtn').onclick = () => go(true); $('retryBtn').onclick = () => go(false, S.easy); $('easyBtn').onclick = () => go(!save.tut, true);
 $('bookClose').onclick = () => overlay('startScreen');
 $('bookBtn').onclick = () => { const met = Object.keys(REG).filter(w => save.reg[w]).length; $('bookCount').textContent = `만난 손님 ${met} / ${Object.keys(REG).length}`; $('bookList').innerHTML = Object.keys(REG).map(w => { const n = save.reg[w] || 0, l = regLv(w); return `<div class="${n ? '' : 'no'}${isRare(w) ? ' rare' : ''}"><img alt="" src="${ART['p_' + w + (l > 2 ? '_joy' : '_ok')]}">${n ? REG[w] : (isRare(w) ? '희귀 손님' : '아직 못 만남')}<em>${'♥'.repeat(l) + '♡'.repeat(3 - l)}</em><small>${l < 3 ? n + ' / ' + regAt(w)[l] + '번' : n + '번 · 최고 단골'}</small></div>`; }).join(''); overlay('bookScreen'); };
-$('againBtn').onclick = () => startDay(S.day); $('rerollBtn').onclick = () => { S.reroll = 0; Snd.play('card'); dealCards(); };
+$('rerollBtn').onclick = () => { S.reroll = 0; Snd.play('card'); dealCards(); };
 $('resumeBtn').onclick = resume; $('quitBtn').onclick = () => endRun('여기까지 하고 정산했어요.');
 let setFrom = 'startScreen';
 document.querySelectorAll('.setBtn').forEach(b => b.onclick = () => { setFrom = S.mode === 'pause' ? 'pauseScreen' : 'startScreen'; showSet(); overlay('setScreen'); });
