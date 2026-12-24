@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="손님이 화나기 전에 떡볶이, 어묵, 튀김을 만들어 내주는 귀여운 분식집 게임">
 <meta property="og:title" content="뽀짝 분식왕"><meta property="og:description" content="귀여운 분식집 게임. 폰에서 바로 할 수 있어요."><meta property="og:image" content="https://hunterkmyp.github.io/bunsik/icon-512.png">
-<meta name="theme-color" content="#f0604c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f0604c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <title>뽀짝 분식왕</title>
 <style>
 /* 글꼴: Jua (SIL Open Font License 1.1, Copyright 2018 The Jua Project Authors) — 오프라인용으로 파일 안에 넣음 */
@@ -76,6 +76,7 @@ button:focus-visible{outline:4px solid #2b7de9;outline-offset:2px}
     <div><b>3. 내주기</b>다 된 음식을 누르면 배달</div>
     <div><b>4. 치우기</b>빈 그릇을 누르면 팁과 새 손님</div>
   </div>
+  <p id="iosNote" style="margin:0 0 8px"></p>
   <button id="startBtn" class="btn">영업 시작</button>
   <div class="row"><button id="shopBtn" class="btn b2">가게 키우기</button><button id="rankBtn" class="btn b2">순위 보기</button><button class="btn b2 setBtn">설정</button><button id="bookBtn" class="btn b2">단골 수첩</button><button id="easyBtn" class="btn b2">느긋한 영업</button><button id="tutBtn" class="btn b2">연습부터 하기</button></div>
   <p id="bestText" style="margin:14px 0 0"></p>
@@ -833,7 +834,7 @@ addEventListener('keydown', e => {
   if (n && n[1] <= S.st.length) { Snd.init(); tapStation(n[1] - 1); }
   const q = ['KeyQ', 'KeyW', 'KeyE', 'KeyR'].indexOf(e.code); if (q >= 0) { Snd.init(); tapSeat(q); }
 });
-const go = (tut, easy) => { Snd.init(); if (touch && fsCan && save.fs && !fsOn() && !isApp) goFull(true); newRun(tut, easy); startDay(0); };
+const go = (tut, easy) => { Snd.init(); keepFull(); newRun(tut, easy); startDay(0); };
 $('startBtn').onclick = () => go(!save.tut); $('tutBtn').onclick = () => go(true); $('retryBtn').onclick = () => go(false, S.easy); $('easyBtn').onclick = () => go(!save.tut, true);
 $('bookClose').onclick = () => overlay('startScreen');
 $('bookBtn').onclick = () => { const met = Object.keys(REG).filter(w => save.reg[w]).length; $('bookCount').textContent = `만난 손님 ${met} / ${Object.keys(REG).length}`; $('bookList').innerHTML = Object.keys(REG).map(w => { const n = save.reg[w] || 0, l = regLv(w); return `<div class="${n ? '' : 'no'}${isRare(w) ? ' rare' : ''}"><img alt="" src="${ART['p_' + w + (l > 2 ? '_joy' : '_ok')]}">${n ? REG[w] : (isRare(w) ? '희귀 손님' : '아직 못 만남')}<em>${'♥'.repeat(l) + '♡'.repeat(3 - l)}</em><small>${l < 3 ? n + ' / ' + regAt(w)[l] + '번' : n + '번 · 최고 단골'}</small></div>`; }).join(''); overlay('bookScreen'); };
@@ -851,9 +852,17 @@ const root = document.documentElement, fsOn = () => !!(document.fullscreenElemen
 const isApp = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true, touch = matchMedia('(pointer: coarse)').matches;
 function goFull(on) { try { const p = on ? (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen()) : (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 function fsLabel() {
-  document.querySelectorAll('.fsBtn').forEach(b => { b.textContent = fsOn() ? '전체화면 끄기' : '전체화면 켜기'; b.style.display = fsCan ? '' : 'none'; });
+  document.querySelectorAll('.fsBtn').forEach(b => { b.textContent = fsOn() ? '전체화면 끄기' : '전체화면 켜기'; b.style.display = fsCan && !touch ? '' : 'none'; });
   document.querySelectorAll('.fsNote').forEach(p => p.textContent = fsCan ? '' : isApp ? '지금 전체화면으로 하고 있어요.' : '이 브라우저는 전체화면 단추를 쓸 수 없어요. 공유 단추에서 "홈 화면에 추가"를 하면 전체화면으로 열려요.');
 }
+// 폰(터치 기기)에서는 무조건 전체화면: 뒤로 가기 등으로 풀려도 다음에 누를 때 다시 켬
+function keepFull() { if (touch && fsCan && !isApp && !fsOn()) goFull(true); }
+document.addEventListener('click', keepFull, true);
+// 전체화면 기능이 없는 폰 브라우저(아이폰 등)는 첫 화면에서 방법을 안내
+if (touch && !fsCan && !isApp) $('iosNote').textContent = '전체화면으로 하려면 공유 단추에서 "홈 화면에 추가"를 한 뒤 그 아이콘으로 열어 주세요.';
+// 가로 · 세로를 돌릴 때: 화면 크기가 늦게 바뀌는 폰이 있어 한 번 더 맞춤
+if (window.ResizeObserver) new ResizeObserver(() => layout()).observe($('app'));
+addEventListener('orientationchange', () => setTimeout(layout, 350));
 document.querySelectorAll('.fsBtn').forEach(b => b.onclick = () => { save.fs = !fsOn(); store(); goFull(save.fs); });
 for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { fsLabel(); layout(); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b) { Snd.init(); if (!b.classList.contains('card')) Snd.play('click'); } }, true);
