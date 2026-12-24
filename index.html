@@ -69,7 +69,7 @@ button:focus-visible{outline:4px solid #2b7de9;outline-offset:2px}
 <div id="startScreen" class="ov"><div class="box">
   <div class="hero" id="hero" aria-hidden="true"></div>
   <h1>뽀짝 분식왕</h1>
-  <p>손님이 화나기 전에 물 주고, 요리하고, 치워서 하루 목표 매출을 채우세요.</p>
+  <p>손님이 화나기 전에 물 주고, 요리하고, 치워서 하루 목표 매출을 채우세요.<br><b>마감까지 못 채우면 거기서 끝!</b></p>
   <div class="how">
     <div><b>1. 물 주기</b>새 손님을 누르면 주문해요</div>
     <div><b>2. 요리</b>빈 화구를 누르면 조리 시작</div>
@@ -479,6 +479,9 @@ function checkMission(end) {
   const q = S.mis; if (!q || q.done || S.tut) return; const v = q.m.v(S);
   if (q.m.end ? end && v >= 0 : v >= q.n) { q.done = true; S.stamps += MIS_STAMP; if (!end) { S.banner = { t: 1.8, a: '미션 성공!', b: `단골 도장 ${MIS_STAMP}개를 받았어요` }; Snd.play('mission'); } }
 }
+function checkGoal() {
+  if (S.tut || S.goalDay === S.day || S.cash < target()) return; S.goalDay = S.day; S.banner = { t: 1.8, a: '오늘 목표 달성!', b: '더 벌면 별이 늘어요' }; Snd.play('mission');
+}
 function breakCombo() { S.combo = 0; S.comboT = 0; S.feverN = 0; }
 function update(dt) {
   for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.h ? 0 : 260 * dt; p.l -= dt; } parts = parts.filter(p => p.l > 0);
@@ -486,7 +489,7 @@ function update(dt) {
   for (const f of flies) f.t += dt / f.d; flies = flies.filter(f => f.t < 1);
   for (const v of leavers) v.t += dt / (v.mood === 'mad' ? .8 : 1.5); leavers = leavers.filter(v => v.t < 1);
   for (const k in albaRun) if ((albaRun[k].t += dt / .8) >= 1) delete albaRun[k];
-  checkMission(false);
+  checkMission(false); checkGoal();
   S.shake = Math.max(0, S.shake - dt * 22);
   if (S.banner && (S.banner.t -= dt) <= 0) S.banner = null;
   const c = dayCfg(S.day);
@@ -530,10 +533,15 @@ function alba(dt) {
 
 /* ================= 8. 화면 전환 ================= */
 const SCR = ['startScreen', 'upScreen', 'pauseScreen', 'endScreen', 'shopScreen', 'rankScreen', 'bookScreen', 'setScreen'];
-function overlay(id) { SCR.forEach(s => $(s).classList.toggle('hidden', s !== id)); if (id) { const b = $(id).querySelector('.btn'); if (b && id !== 'upScreen') b.focus({ preventScroll: true }); } }
+let guardT = 0;
+function overlay(id) { SCR.forEach(s => $(s).classList.toggle('hidden', s !== id)); clearTimeout(guardT); document.querySelectorAll('.ov').forEach(o => o.style.pointerEvents = '');
+  if (id === 'upScreen' || id === 'endScreen') { const o = $(id); o.style.pointerEvents = 'none'; o.querySelectorAll('*').forEach(x => x.style.pointerEvents = 'none'); guardT = setTimeout(() => { o.style.pointerEvents = ''; o.querySelectorAll('*').forEach(x => x.style.pointerEvents = ''); }, 700); }
+  if (id) { const b = $(id).querySelector('.btn'); if (b && id !== 'upScreen' && id !== 'endScreen') b.focus({ preventScroll: true }); } }
 const cells = a => a.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
 function closeDay() {
   S.time = 0; const c = { ...dayCfg(S.day), tgt: target() };
+  // 마감 정리: 다 먹었거나 먹는 중인 손님의 팁은 잃지 않음
+  S.seats.forEach((g, i) => { if (g && (g.s === 'dirty' || g.s === 'eat')) { earn(S.tip * (g.type === 'kid' ? 3 : 1)); S.seats[i] = null; } });
   if (S.cash < c.tgt) return endRun(`${S.day + 1}일차 목표 ${won(c.tgt)}에 ${won(c.tgt - S.cash)} 모자랐어요.`);
   S.mode = 'menu'; Snd.play('clear'); checkMission(true);
   const star = S.cash >= c.tgt * 2.2 ? 3 : S.cash >= c.tgt * 1.5 ? 2 : 1; S.stamps += star; store(); for (let k = 1; k <= star; k++) setTimeout(() => Snd.play('star', k), 500 + k * 220);
@@ -758,12 +766,15 @@ function drawAlba(now) {
 function hud(c) {
   const p = L.port, panel = (x, y, w, h, s) => box(x, y, w, h, 15, '#fffaf2', s || LN, 3), ok = S.cash >= c.tgt, low = S.time <= 10 && !S.tut;
   const w1 = p ? W - 20 : 330, y1 = p ? 62 : 8; panel(10, y1, w1, p ? 44 : 58);
-  const by = p ? y1 + 27 : y1 + 34, bw = w1 - 28; txt(p ? `${S.day + 1}일차` : `${S.day + 1}일차 · ${c.name}`, 24, y1 + 15, 18, INK, 'left'); txt(`${S.cash.toLocaleString()} / ${won(c.tgt)}`, 10 + w1 - 14, y1 + 15, 17, ok ? '#14663f' : '#6b4a36', 'right');
+  const by = p ? y1 + 27 : y1 + 34, bw = w1 - 28; const amt = `${S.cash.toLocaleString()} / ${won(c.tgt)}`; X.font = `17px ${FONT}`; const room = w1 - 42 - X.measureText(amt).width; X.font = `18px ${FONT}`;
+  const day = `${S.day + 1}일차`, names = p ? [day] : [`${day} · ${c.name}`, `${day} · ${c.name.replace('단골 폭주 · ', '')}`, day];
+  txt(names.find(t => X.measureText(t).width <= room) || day, 24, y1 + 15, 18, INK, 'left'); txt(amt, 10 + w1 - 14, y1 + 15, 17, ok ? '#14663f' : '#6b4a36', 'right');
   box(24, by, bw, 11, 6, '#e8dccb'); if (S.cash) box(24, by, Math.max(11, bw * Math.min(1, S.cash / c.tgt)), 11, 6, ok ? '#2fae76' : '#ee7a2e');
   const tx = p ? 10 : W / 2 - 62 + (W < 1000 ? 30 : 0); panel(tx, 8, p ? 116 : 124, p ? 48 : 58, low ? '#c0281c' : INK); txt(S.tut ? '연습' : Math.ceil(S.time) + '초', tx + (p ? 58 : 62), p ? 33 : 38, p ? 28 : 32, low ? '#c0281c' : INK);
   const hx = p ? 134 : W - 288, hw = p ? W - 134 - 74 : 214; panel(hx, 8, hw, p ? 48 : 58);
   txt('총 ' + won(S.total), hx + hw / 2, p ? 33 : 38, p ? 18 : 22, '#6b4a36');
   const b = L.pause; panel(b.x, p ? 8 : 8, b.w, p ? 48 : 58); const my = p ? 32 : 37; box(b.x + 18, my - 11, 7, 22, 2, INK); box(b.x + 31, my - 11, 7, 22, 2, INK);
+  if (low && !ok && S.mode === 'play') { const t = `${won(c.tgt - S.cash)} 더!`; X.font = `22px ${FONT}`; const w = X.measureText(t).width + 32, y = p ? 150 : 90; box(W / 2 - w / 2, y - 18, w, 36, 18, calm || Math.floor(S.time * 3) % 2 ? '#c0281c' : '#e2562f', '#fffaf2', 3); txt(t, W / 2, y + 1, 22, '#fff'); }
   // 피버 게이지: 계산대 가운데
   const ww = p ? 108 : 210, gx = p ? 265 : W / 2 - ww / 2 + 40, gy = L.counterY + 38;
   box(gx, gy, ww, 25, 12, '#6b3d1d', INK, 2); const f = S.fever > 0 ? S.fever / S.feverDur : S.feverN / 6; if (f > 0) box(gx + 3, gy + 3, Math.max(19, (ww - 6) * Math.min(1, f)), 19, 9, S.fever > 0 ? '#ffd21f' : '#f08a2c');
@@ -815,7 +826,7 @@ canvas.addEventListener('pointerdown', e => {
 });
 addEventListener('keydown', e => {
   if (e.repeat || e.target.tagName === 'INPUT') return; if (e.code === 'KeyF' && fsCan) { save.fs = !fsOn(); store(); goFull(save.fs); return; }
-  if (e.code === 'Escape' || e.code === 'KeyP') { if (S.mode === 'play') pause(); else resume(); return; }
+  if (e.code === 'Escape' || e.code === 'KeyP') { if (!$('setScreen').classList.contains('hidden')) return $('setClose').click(); if (S.mode === 'play') pause(); else resume(); return; }
   if (S.mode !== 'play') return; const n = /^(?:Digit|Numpad)([1-8])$/.exec(e.code);
   if (n && n[1] <= S.st.length) { Snd.init(); tapStation(n[1] - 1); }
   const q = ['KeyQ', 'KeyW', 'KeyE', 'KeyR'].indexOf(e.code); if (q >= 0) { Snd.init(); tapSeat(q); }
@@ -825,7 +836,9 @@ $('startBtn').onclick = () => go(!save.tut); $('tutBtn').onclick = () => go(true
 $('bookClose').onclick = () => overlay('startScreen');
 $('bookBtn').onclick = () => { const met = Object.keys(REG).filter(w => save.reg[w]).length; $('bookCount').textContent = `만난 손님 ${met} / ${Object.keys(REG).length}`; $('bookList').innerHTML = Object.keys(REG).map(w => { const n = save.reg[w] || 0, l = regLv(w); return `<div class="${n ? '' : 'no'}${isRare(w) ? ' rare' : ''}"><img alt="" src="${ART['p_' + w + (l > 2 ? '_joy' : '_ok')]}">${n ? REG[w] : (isRare(w) ? '희귀 손님' : '아직 못 만남')}<em>${'♥'.repeat(l) + '♡'.repeat(3 - l)}</em><small>${l < 3 ? n + ' / ' + regAt(w)[l] + '번' : n + '번 · 최고 단골'}</small></div>`; }).join(''); overlay('bookScreen'); };
 $('rerollBtn').onclick = () => { S.reroll = 0; Snd.play('card'); dealCards(); };
-$('resumeBtn').onclick = resume; $('quitBtn').onclick = () => endRun('여기까지 하고 정산했어요.');
+$('resumeBtn').onclick = resume; let quitT = 0;
+const quitReset = () => { clearTimeout(quitT); quitT = 0; $('quitBtn').textContent = '그만하고 정산'; };
+$('quitBtn').onclick = () => { if (quitT) { quitReset(); return endRun('여기까지 하고 정산했어요.'); } $('quitBtn').textContent = '한 번 더 누르면 끝'; quitT = setTimeout(quitReset, 3000); };
 let setFrom = 'startScreen';
 document.querySelectorAll('.setBtn').forEach(b => b.onclick = () => { setFrom = S.mode === 'pause' ? 'pauseScreen' : 'startScreen'; showSet(); overlay('setScreen'); });
 function showSet() { for (const k of ['vm', 'vs']) { $(k).value = Math.round(save[k] * 100); $(k + 'O').textContent = $(k).value + '%'; } fsLabel(); }
