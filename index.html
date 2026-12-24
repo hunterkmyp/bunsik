@@ -557,6 +557,8 @@ function dealCards() {
   S.slotPick = pick(menusNow());
   const pool = CARDS.filter(c => (S.got[c.id] || 0) < c.max && (!c.ok || c.ok(S))), out = [];
   while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  const none = !out.length;   // 카드를 모두 끝까지 고른 뒤에도 다음 날로 갈 수 있어야 함
+  if (none) out.push({ id: 'gift', ic: '🎁', t: '도장 선물', d: '단골 도장 3개를 받고 다음 날로', f: s => s.stamps += 3 });
   $('cards').innerHTML = '';
   out.forEach(c => {
     const b = document.createElement('button'); b.className = 'card' + (c.alba ? ' alba' : '');
@@ -564,7 +566,7 @@ function dealCards() {
     b.onclick = () => { Snd.play('card'); c.f(S); S.got[c.id] = (S.got[c.id] || 0) + 1; startDay(S.day + 1); };
     $('cards').appendChild(b);
   });
-  $('rerollBtn').style.display = S.reroll ? '' : 'none';
+  $('rerollBtn').style.display = S.reroll && !none ? '' : 'none';
 }
 function endRun(why) {
   S.mode = 'over'; Snd.play('over');
@@ -636,7 +638,7 @@ $('sendForm').onsubmit = async e => {
 $('rankBtn').onclick = () => { overlay('rankScreen'); showRank('rankList'); };
 $('rankClose').onclick = () => overlay('startScreen');
 function pause() {
-  if (S.mode !== 'play') return; S.mode = 'pause';
+  if (S.mode !== 'play') return; S.mode = 'pause'; quitReset();   // '한 번 더 누르면 끝' 상태가 남지 않게
   const own = CARDS.filter(c => S.got[c.id]).map(c => c.t + (S.got[c.id] > 1 ? ' ×' + S.got[c.id] : ''));
   $('perkText').textContent = own.length ? '고른 카드: ' + own.join(', ') : '아직 고른 카드가 없어요.'; overlay('pauseScreen');
 }
@@ -774,7 +776,7 @@ function hud(c) {
   const hx = p ? 134 : W - 288, hw = p ? W - 134 - 74 : 214; panel(hx, 8, hw, p ? 48 : 58);
   txt('총 ' + won(S.total), hx + hw / 2, p ? 33 : 38, p ? 18 : 22, '#6b4a36');
   const b = L.pause; panel(b.x, p ? 8 : 8, b.w, p ? 48 : 58); const my = p ? 32 : 37; box(b.x + 18, my - 11, 7, 22, 2, INK); box(b.x + 31, my - 11, 7, 22, 2, INK);
-  if (low && !ok && S.mode === 'play') { const t = `${won(c.tgt - S.cash)} 더!`; X.font = `22px ${FONT}`; const w = X.measureText(t).width + 32, y = p ? 150 : 90; box(W / 2 - w / 2, y - 18, w, 36, 18, calm || Math.floor(S.time * 3) % 2 ? '#c0281c' : '#e2562f', '#fffaf2', 3); txt(t, W / 2, y + 1, 22, '#fff'); }
+  if (low && !ok && S.mode === 'play') { const t = `${won(c.tgt - S.cash)} 더!`; X.font = `22px ${FONT}`; const w = X.measureText(t).width + 32, y = p ? 174 : 90; box(W / 2 - w / 2, y - 18, w, 36, 18, calm || Math.floor(S.time * 3) % 2 ? '#c0281c' : '#e2562f', '#fffaf2', 3); txt(t, W / 2, y + 1, 22, '#fff'); }
   // 피버 게이지: 계산대 가운데
   const ww = p ? 108 : 210, gx = p ? 265 : W / 2 - ww / 2 + 40, gy = L.counterY + 38;
   box(gx, gy, ww, 25, 12, '#6b3d1d', INK, 2); const f = S.fever > 0 ? S.fever / S.feverDur : S.feverN / 6; if (f > 0) box(gx + 3, gy + 3, Math.max(19, (ww - 6) * Math.min(1, f)), 19, 9, S.fever > 0 ? '#ffd21f' : '#f08a2c');
