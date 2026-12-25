@@ -61,6 +61,43 @@ button:focus-visible{outline:4px solid #2b7de9;outline-offset:2px}
 .card{display:grid;grid-template-columns:54px 1fr;text-align:left;column-gap:8px;padding:10px 12px}.card .ic{grid-row:1/3}.card img.ic{width:54px;height:54px}.hero img{height:86px;margin:0 -7px}.hero img.sm{height:54px}
 .how,.stats{grid-template-columns:1fr 1fr}}
 @media(max-height:460px){.hero img{height:64px}.hero img.sm{height:44px}h1{font-size:36px}h2{font-size:24px}.box{padding:12px 16px}p{margin:4px 0 8px;font-size:15px}.how{margin:8px 0}.card{padding:8px}.card .ic{font-size:26px}}
+/* ===== 폰 세로: 창을 아래에 붙여 엄지가 닿게, 주요 단추는 가로로 꽉 차게 ===== */
+@media (orientation:portrait) and (max-width:620px){
+.box{margin:auto auto 0;padding:14px 12px}
+#startBtn,#resumeBtn,#retryBtn,#shopClose,#bookClose,#setClose,#rankClose{width:100%;min-height:56px}
+#startScreen .hero img{height:74px}#startScreen h1{font-size:38px}#startScreen p{font-size:15px;margin:6px 0 8px}
+#startScreen .how{margin:8px 0 10px;gap:6px}#startScreen .how div{padding:6px 4px;font-size:13px}#startScreen .how b{font-size:16px}
+#startScreen .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}#startScreen .btn.b2{font-size:16px;padding:8px 2px;min-height:52px}
+#upScreen h2{font-size:26px}#upStar{font-size:32px!important}#upScreen .stats{grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}
+#upScreen .stats div{font-size:11px;padding:4px 1px}#upScreen .stats b{font-size:15px}#upMis,#upNews{font-size:14px}#upScreen .news{margin:6px 0;padding:6px 8px}
+#upScreen .cards{margin:8px 0;gap:8px}#upScreen .card{min-height:74px}
+#bookList{max-height:54vh}
+}
+/* ===== 폰 가로: 높이가 낮으므로 좌우로 나눠 스크롤 없이 ===== */
+@media (orientation:landscape) and (max-height:500px){
+.ov{padding-top:calc(6px + var(--st));padding-bottom:calc(6px + var(--sb))}
+.box,.box.s{max-width:900px;padding:8px 14px;border-radius:18px}
+h2{font-size:22px}p{margin:2px 0 6px;font-size:14px}.btn{min-height:44px;font-size:19px;padding:6px 20px}.btn.b2{font-size:16px;padding:6px 12px}.row{margin-top:8px;gap:8px}
+#startScreen .box{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto auto auto auto;column-gap:16px;align-content:center;align-items:center}
+#startScreen .box>*{grid-column:1}
+#startScreen .hero{grid-row:1}#startScreen .hero img{height:62px}#startScreen h1{grid-row:2;font-size:32px}#startScreen p{grid-row:3}
+#startScreen .how{grid-row:4;grid-template-columns:1fr 1fr;gap:5px;margin:2px 0}#startScreen .how div{padding:4px;font-size:12px}#startScreen .how b{font-size:14px}
+#startScreen #iosNote{grid-row:5;margin:0!important;font-size:12px}
+#startScreen #startBtn{grid-column:2;grid-row:1/3;align-self:end;width:100%;min-height:64px;font-size:26px}
+#startScreen .row{grid-column:2;grid-row:3/5;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 0;align-self:start}#startScreen .row .btn{min-height:46px}
+#startScreen #bestText{grid-column:2;grid-row:5;margin:0!important;font-size:13px}
+#upScreen h2{display:inline-block;margin-right:10px}#upStar{display:inline-block;font-size:24px!important;vertical-align:baseline}
+#upScreen .stats{margin:4px 0;gap:6px}#upScreen .stats div{font-size:11px;padding:2px}#upScreen .stats b{font-size:15px}
+#upMis{font-size:12px;margin:0!important}#upScreen .news{margin:4px 0;padding:3px 8px;font-size:13px}
+#upScreen .cards{grid-template-columns:repeat(3,1fr);margin:6px 0;gap:8px}
+#upScreen .card{display:grid;grid-template-columns:44px 1fr;text-align:left;column-gap:6px;padding:8px;min-height:72px;align-content:center}
+#upScreen .card .ic{grid-row:1/3;font-size:30px}#upScreen .card img.ic{width:44px;height:44px}#upScreen .card .t{font-size:17px}#upScreen .card .d{font-size:12px}
+#rerollBtn{min-height:36px}
+#endScreen .stats{margin:4px 0}#endScreen .stats div{padding:2px;font-size:12px}#endScreen .stats b{font-size:17px}#endScreen .news{margin:4px 0;padding:4px 8px;font-size:13px}
+#shopScreen .shop{grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#shopScreen .it{padding:4px 8px;font-size:15px;gap:6px}#shopScreen .shop small{font-size:12px}#shopScreen .shop button{min-width:76px;min-height:40px;font-size:14px}
+#bookScreen .book{grid-template-columns:repeat(6,1fr);max-height:calc(100vh - 170px);gap:6px}#bookScreen .book div{font-size:13px}#bookScreen .book img{height:54px}#bookScreen .book em{font-size:14px}#bookScreen .book small{font-size:11px}#bookScreen .news{margin:4px 0;padding:3px 8px;font-size:14px}
+.sl{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -650,22 +687,22 @@ let L = {}, W = 960, H = 620, K = 1, bg = null, ML = 0, MT = 0, MR = 0, MB = 0; 
 const fullW = () => W + ML + MR;
 function layout() {
   const vw = $('app').clientWidth || innerWidth, vh = $('app').clientHeight || innerHeight, q = getComputedStyle($('safe')), pl = parseFloat(q.paddingLeft) || 0, pr = parseFloat(q.paddingRight) || 0, pt = parseFloat(q.paddingTop) || 0, pb = parseFloat(q.paddingBottom) || 0;
-  const aw = Math.max(80, vw - pl - pr), ah = Math.max(80, vh - pt - pb), port = ah > aw * 1.05, sc = port ? Math.min(aw / 540, ah / 780) : Math.min(aw / 900, ah / 620);   // 남는 띠 없이 화면 전체를 씀
+  const aw = Math.max(80, vw - pl - pr), ah = Math.max(80, vh - pt - pb), port = ah > aw * 1.05, mini = !port && touch && ah < 500, sc = port ? Math.min(aw / 540, ah / 780) : Math.min(aw / 900, ah / (mini ? 540 : 620));   // 남는 띠 없이 화면 전체를 씀
   W = aw / sc; H = ah / sc; ML = pl / sc; MR = pr / sc; MT = pt / sc; MB = pb / sc;
   K = clamp(sc * (devicePixelRatio || 1), .5, 3); const cw = Math.round(vw / sc * K), ch = Math.round(vh / sc * K);
   if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-  const n = S ? S.st.length : 3; L = { port, hud: port ? 118 : 74 };
-  L.counterY = port ? Math.round(clamp(H * .43, 396, 540)) : Math.round(326 + (H - 620) * .45); L.counterH = 74;
+  const n = S ? S.st.length : 3; L = { port, mini, hud: port ? 118 : 74 };
+  L.counterY = port ? Math.round(clamp(H * .43, 396, 540)) : mini ? Math.round(290 + (H - 540) * .45) : Math.round(326 + (H - 620) * .45); L.counterH = mini ? 64 : 74;
   const sw = port ? Math.min(190, (W - 12) / SEATS) : clamp(W / 4.8, 200, 270), x0 = (W - sw * SEATS) / 2;
   L.seat = Array.from({ length: SEATS }, (_, i) => ({ x: x0 + i * sw, y: L.hud, w: sw, h: L.counterY + 26 - L.hud, cx: x0 + i * sw + sw / 2, headY: L.counterY - 98 - (port ? Math.max(0, Math.min(150, sw - 3) - 129) : 0) }));
   L.tray = Array.from({ length: 4 }, (_, i) => { const tw = port ? 43 : 56, x = 14 + (port ? 56 : 84) + i * (tw + 5); return { x, y: L.counterY + 28, w: tw, h: 44, cx: x + tw / 2, cy: L.counterY + 50 }; });
-  const top = L.counterY + L.counterH + 18, bot = H - 12, cols = port ? (n <= 4 ? 2 : n <= 6 ? 3 : 4) : n, rows = Math.ceil(n / cols), g = port ? 10 : 14;
+  const top = L.counterY + L.counterH + (mini ? 8 : 18), bot = H - (mini ? 6 : 12), cols = port ? (n <= 4 ? 2 : n <= 6 ? 3 : 4) : n, rows = Math.ceil(n / cols), g = port ? 10 : 14;
   const w = Math.min(port ? 330 : 250, (W - 24 - g * (cols - 1)) / cols), h = Math.min(port ? 330 : 300, (bot - top - g * (rows - 1)) / rows);
   L.st = Array.from({ length: n }, (_, i) => {
     const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols), x = (W - inRow * w - (inRow - 1) * g) / 2 + (i % cols) * (w + g), y = top + r * (h + g);
     return { x, y, w, h, cx: x + w / 2, potY: y + (h - 50) / 2 + 4, z: Math.min(w * .4, (h - 58) * .5) };
   });
-  L.pause = { x: W - 66, y: 10, w: 56, h: 54 };
+  L.pause = port || mini ? { x: W - 82, y: 8, w: 72, h: 60 } : { x: W - 66, y: 10, w: 56, h: 54 };
   bg = null;
 }
 
@@ -773,11 +810,13 @@ function hud(c) {
   const day = `${S.day + 1}일차`, names = p ? [day] : [`${day} · ${c.name}`, `${day} · ${c.name.replace('단골 폭주 · ', '')}`, day];
   txt(names.find(t => X.measureText(t).width <= room) || day, 24, y1 + 15, 18, INK, 'left'); txt(amt, 10 + w1 - 14, y1 + 15, 17, ok ? '#14663f' : '#6b4a36', 'right');
   box(24, by, bw, 11, 6, '#e8dccb'); if (S.cash) box(24, by, Math.max(11, bw * Math.min(1, S.cash / c.tgt)), 11, 6, ok ? '#2fae76' : '#ee7a2e');
-  const tx = p ? 10 : W / 2 - 62 + (W < 1000 ? 30 : 0); panel(tx, 8, p ? 116 : 124, p ? 48 : 58, low ? '#c0281c' : INK); txt(S.tut ? '연습' : Math.ceil(S.time) + '초', tx + (p ? 58 : 62), p ? 33 : 38, p ? 28 : 32, low ? '#c0281c' : INK);
-  const hx = p ? 134 : W - 288, hw = p ? W - 134 - 74 : 214; panel(hx, 8, hw, p ? 48 : 58);
+  const big = p || L.mini, hx = p ? 134 : W - (big ? 304 : 288), hw = p ? W - 134 - 90 : 214;
+  const tx = p ? 10 : L.mini ? hx - 134 : W / 2 - 62 + (W < 1000 ? 30 : 0);   /* 폰 가로: 남은 시간은 총 매출 옆으로 */
+  panel(tx, 8, p ? 116 : 124, p ? 48 : 58, low ? '#c0281c' : INK); txt(S.tut ? '연습' : Math.ceil(S.time) + '초', tx + (p ? 58 : 62), p ? 33 : 38, p ? 28 : 32, low ? '#c0281c' : INK);
+  panel(hx, 8, hw, p ? 48 : 58);
   txt('총 ' + won(S.total), hx + hw / 2, p ? 33 : 38, p ? 18 : 22, '#6b4a36');
-  const b = L.pause; panel(b.x, p ? 8 : 8, b.w, p ? 48 : 58); const my = p ? 32 : 37; box(b.x + 18, my - 11, 7, 22, 2, INK); box(b.x + 31, my - 11, 7, 22, 2, INK);
-  if (low && !ok && S.mode === 'play') { const t = `${won(c.tgt - S.cash)} 더!`; X.font = `22px ${FONT}`; const w = X.measureText(t).width + 32, y = p ? 174 : 90; box(W / 2 - w / 2, y - 18, w, 36, 18, calm || Math.floor(S.time * 3) % 2 ? '#c0281c' : '#e2562f', '#fffaf2', 3); txt(t, W / 2, y + 1, 22, '#fff'); }
+  const b = L.pause; panel(b.x, 8, b.w, p ? 48 : 58); const my = p ? 32 : 37, bx = b.x + b.w / 2; box(bx - 11, my - 12, 8, 24, 2, INK); box(bx + 4, my - 12, 8, 24, 2, INK);
+  if (low && !ok && S.mode === 'play') { const t = `${won(c.tgt - S.cash)} 더!`; X.font = `22px ${FONT}`; const w = X.measureText(t).width + 32, y = p ? 174 : L.mini ? 37 : 90, mx = L.mini ? 450 : W / 2; box(mx - w / 2, y - 18, w, 36, 18, calm || Math.floor(S.time * 3) % 2 ? '#c0281c' : '#e2562f', '#fffaf2', 3); txt(t, mx, y + 1, 22, '#fff'); }
   // 피버 게이지: 계산대 가운데
   const ww = p ? 108 : 210, gx = p ? 265 : W / 2 - ww / 2 + 40, gy = L.counterY + 38;
   box(gx, gy, ww, 25, 12, '#6b3d1d', INK, 2); const f = S.fever > 0 ? S.fever / S.feverDur : S.feverN / 6; if (f > 0) box(gx + 3, gy + 3, Math.max(19, (ww - 6) * Math.min(1, f)), 19, 9, S.fever > 0 ? '#ffd21f' : '#f08a2c');
@@ -786,7 +825,10 @@ function hud(c) {
 function heart(x, y, k, c) { X.beginPath(); X.moveTo(x, y + 9 * k); X.bezierCurveTo(x - 17 * k, y - 3 * k, x - 7 * k, y - 14 * k, x, y - 5 * k); X.bezierCurveTo(x + 7 * k, y - 14 * k, x + 17 * k, y - 3 * k, x, y + 9 * k); X.fillStyle = c; X.fill(); }
 function misChip() {
   const q = S.mis; if (!q || S.tut) return; const v = q.m.v(S), fail = q.m.end && v < 0, t = (q.done ? '미션 성공' : fail ? '미션 실패' : '미션: ' + q.m.t(q.n) + (q.m.end ? '' : ` (${v}/${q.n})`));
-  X.font = `16px ${FONT}`; const w = X.measureText(t).width + 24, x = 10, y = L.port ? 126 : 70; box(x, y, w, 25, 12, q.done ? '#2f9b69' : fail ? '#8b7a6c' : '#fff3c4', q.done || fail ? null : '#d9a441', 2); txt(t, x + w / 2, y + 13.5, 16, q.done || fail ? '#fff' : '#6b4a14');
+  X.font = `16px ${FONT}`; let z = 16, tt = t; if (L.mini) { const room = W - 304 - 134 - 358; if (X.measureText(tt).width + 24 > room) tt = tt.replace('미션: ', ''); while (z > 11 && X.measureText(tt).width + 24 > room) X.font = `${--z}px ${FONT}`; }
+  const w = X.measureText(tt).width + 24, x = L.mini ? 348 : 10, y = L.port ? 126 : L.mini ? 24 : 70;
+  if (L.mini && S.time <= 10 && S.cash < target()) return;   /* 그 자리에 남은 금액을 크게 보여 줌 */
+  box(x, y, w, 25, 12, q.done ? '#2f9b69' : fail ? '#8b7a6c' : '#fff3c4', q.done || fail ? null : '#d9a441', 2); txt(tt, x + w / 2, y + 13.5, z, q.done || fail ? '#fff' : '#6b4a14');
 }
 function trayDraw() {
   txt('보온대', 14, L.counterY + 51, L.port ? 17 : 22, '#fff1dc', 'left');
