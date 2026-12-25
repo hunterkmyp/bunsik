@@ -62,7 +62,7 @@ button:focus-visible{outline:4px solid #2b7de9;outline-offset:2px}
 .how,.stats{grid-template-columns:1fr 1fr}}
 @media(max-height:460px){.hero img{height:64px}.hero img.sm{height:44px}h1{font-size:36px}h2{font-size:24px}.box{padding:12px 16px}p{margin:4px 0 8px;font-size:15px}.how{margin:8px 0}.card{padding:8px}.card .ic{font-size:26px}}
 /* ===== 폰 세로: 창을 아래에 붙여 엄지가 닿게, 주요 단추는 가로로 꽉 차게 ===== */
-@media (orientation:portrait) and (max-width:620px){
+@media (max-width:559px), (orientation:portrait) and (max-width:620px){
 .box{margin:auto auto 0;padding:14px 12px}
 #startBtn,#resumeBtn,#retryBtn,#shopClose,#bookClose,#setClose,#rankClose{width:100%;min-height:56px}
 #startScreen .hero img{height:74px}#startScreen h1{font-size:38px}#startScreen p{font-size:15px;margin:6px 0 8px}
@@ -74,7 +74,7 @@ button:focus-visible{outline:4px solid #2b7de9;outline-offset:2px}
 #bookList{max-height:54vh}
 }
 /* ===== 폰 가로: 높이가 낮으므로 좌우로 나눠 스크롤 없이 ===== */
-@media (orientation:landscape) and (max-height:500px){
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px){   /* 세로 폰에서 자판이 올라와도 가로 배치로 바뀌지 않게 */
 .ov{padding-top:calc(6px + var(--st));padding-bottom:calc(6px + var(--sb))}
 .box,.box.s{max-width:900px;padding:8px 14px;border-radius:18px}
 h2{font-size:22px}p{margin:2px 0 6px;font-size:14px}.btn{min-height:44px;font-size:19px;padding:6px 20px}.btn.b2{font-size:16px;padding:6px 12px}.row{margin-top:8px;gap:8px}
@@ -98,6 +98,7 @@ h2{font-size:22px}p{margin:2px 0 6px;font-size:14px}.btn{min-height:44px;font-si
 #bookScreen .book{grid-template-columns:repeat(6,1fr);max-height:calc(100vh - 170px);gap:6px}#bookScreen .book div{font-size:13px}#bookScreen .book img{height:54px}#bookScreen .book em{font-size:14px}#bookScreen .book small{font-size:11px}#bookScreen .news{margin:4px 0;padding:3px 8px;font-size:14px}
 .sl{min-height:44px}
 }
+@media (max-width:359px){.stats div{min-width:0;padding-left:2px;padding-right:2px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.stats b{font-size:16px!important}}
 </style>
 </head>
 <body>
@@ -816,11 +817,12 @@ function hud(c) {
   panel(hx, 8, hw, p ? 48 : 58);
   txt('총 ' + won(S.total), hx + hw / 2, p ? 33 : 38, p ? 18 : 22, '#6b4a36');
   const b = L.pause; panel(b.x, 8, b.w, p ? 48 : 58); const my = p ? 32 : 37, bx = b.x + b.w / 2; box(bx - 11, my - 12, 8, 24, 2, INK); box(bx + 4, my - 12, 8, 24, 2, INK);
-  if (low && !ok && S.mode === 'play') { const t = `${won(c.tgt - S.cash)} 더!`; X.font = `22px ${FONT}`; const w = X.measureText(t).width + 32, y = p ? 174 : L.mini ? 37 : 90, mx = L.mini ? 450 : W / 2; box(mx - w / 2, y - 18, w, 36, 18, calm || Math.floor(S.time * 3) % 2 ? '#c0281c' : '#e2562f', '#fffaf2', 3); txt(t, mx, y + 1, 22, '#fff'); }
+  if (low && !ok && S.mode === 'play') { const t = `${won(c.tgt - S.cash)} 더!`; let z = 22; X.font = `${z}px ${FONT}`; const room = L.mini ? tx - 348 : W - 20; while (z > 13 && X.measureText(t).width + 32 > room) X.font = `${--z}px ${FONT}`;
+    const w = X.measureText(t).width + 32, y = p ? 138 : L.mini ? 37 : 90, mx = p ? W - 10 - w / 2 : L.mini ? 344 + room / 2 : W / 2; box(mx - w / 2, y - 18, w, 36, 18, calm || Math.floor(S.time * 3) % 2 ? '#c0281c' : '#e2562f', '#fffaf2', 3); txt(t, mx, y + 1, z, '#fff'); }
   // 피버 게이지: 계산대 가운데
   const ww = p ? 108 : 210, gx = p ? 265 : W / 2 - ww / 2 + 40, gy = L.counterY + 38;
   box(gx, gy, ww, 25, 12, '#6b3d1d', INK, 2); const f = S.fever > 0 ? S.fever / S.feverDur : S.feverN / 6; if (f > 0) box(gx + 3, gy + 3, Math.max(19, (ww - 6) * Math.min(1, f)), 19, 9, S.fever > 0 ? '#ffd21f' : '#f08a2c');
-  txt(S.fever > 0 ? (p ? '피버 2배!' : '피버! 매출 2배') : S.combo > 1 ? S.combo + '콤보' : '피버', gx + ww / 2, gy + 13.5, 16, S.fever > 0 ? INK : '#fff', 'center', S.fever > 0 ? null : '#6b3d1d');
+  txt(S.fever > 0 ? (p ? '피버 2배!' : '피버! 매출 2배') : S.combo > 1 ? S.combo + '콤보' : '피버', gx + ww / 2, gy + 13.5, 16, '#fff', 'center', '#6b3d1d');   /* 게이지가 줄어도 읽히게 흰 글씨 + 테두리 */
 }
 function heart(x, y, k, c) { X.beginPath(); X.moveTo(x, y + 9 * k); X.bezierCurveTo(x - 17 * k, y - 3 * k, x - 7 * k, y - 14 * k, x, y - 5 * k); X.bezierCurveTo(x + 7 * k, y - 14 * k, x + 17 * k, y - 3 * k, x, y + 9 * k); X.fillStyle = c; X.fill(); }
 function misChip() {
